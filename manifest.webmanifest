@@ -1,0 +1,30 @@
+{
+  "name": "Bake Clock — sourdough bake planner",
+  "short_name": "Bake Clock",
+  "description": "Plan a sourdough bake backwards from the time you want bread on the table. Recipe calculator, starter timer, bake log. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7efe0",
+  "theme_color": "#f7efe0",
+  "icons": [
+    {
+      "src": "assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bake Clock">
+  <rect width="512" height="512" fill="#f6e7c8"/>
+  <circle cx="256" cy="256" r="172" fill="#fffaf0" stroke="#b9691f" stroke-width="22"/>
+  <g stroke="#b9691f" stroke-width="12" stroke-linecap="round">
+    <line x1="256" y1="108" x2="256" y2="128"/>
+    <line x1="404" y1="256" x2="384" y2="256"/>
+    <line x1="108" y1="256" x2="128" y2="256"/>
+  </g>
+  <g stroke="#3a2a1c" stroke-width="18" stroke-linecap="round">
+    <line x1="256" y1="238" x2="256" y2="148"/>
+    <line x1="256" y1="238" x2="187" y2="198"/>
+  </g>
+  <circle cx="256" cy="238" r="15" fill="#3a2a1c"/>
+  <path d="M156 330 C156 284 200 266 256 266 C312 266 356 284 356 330 C356 350 340 358 318 358 H194 C172 358 156 350 156 330 Z" fill="#b9691f"/>
+  <g stroke="#fffaf0" stroke-width="13" stroke-linecap="round">
+    <line x1="214" y1="318" x2="238" y2="296"/>
+    <line x1="248" y1="324" x2="272" y2="302"/>
+    <line x1="282" y1="330" x2="306" y2="308"/>
+  </g>
+</svg>

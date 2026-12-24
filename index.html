@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bake Clock — планировщик выпечки хлеба</title>
+<meta name="description" content="Bake Clock — бесплатный планировщик выпечки хлеба на закваске: обратный таймер, калькулятор рецепта, таймер закваски и журнал выпечек. Работает офлайн, без рекламы и регистрации.">
+<meta name="theme-color" content="#f7efe0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bake Clock">
+<link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img src="assets/logo.svg" alt="Bake Clock">
+    <div>
+      <h1>Bake Clock</h1>
+      <p class="tag" data-i18n="tagline">Планировщик выпечки хлеба</p>
+    </div>
+  </div>
+  <button id="langBtn" class="btn ghost" type="button" aria-label="Language">EN</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="plan" role="tab" type="button" data-i18n="tab.plan">План</button>
+  <button class="tab" data-tab="calc" role="tab" type="button" data-i18n="tab.calc">Рецепт</button>
+  <button class="tab" data-tab="starter" role="tab" type="button" data-i18n="tab.starter">Закваска</button>
+  <button class="tab" data-tab="log" role="tab" type="button" data-i18n="tab.log">Журнал</button>
+</nav>
+
+<main>
+  <!-- ПЛАН -->
+  <section class="panel active" id="panel-plan">
+    <div class="card">
+      <h2 data-i18n="plan.title">Когда хотите достать хлеб?</h2>
+      <div class="field">
+        <label for="readyAt" data-i18n="plan.ready">Готово к</label>
+        <input id="readyAt" type="datetime-local">
+      </div>
+      <div class="field">
+        <label for="method" data-i18n="plan.method">Метод</label>
+        <select id="method">
+          <option value="cold" data-i18n="plan.methodCold">Холодная расстойка (на ночь)</option>
+          <option value="warm" data-i18n="plan.methodWarm">Тёплое брожение (в один день)</option>
+        </select>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="roomT" data-i18n="plan.roomT">Температура в комнате, °C</label>
+          <input id="roomT" type="number" inputmode="decimal" min="10" max="35" step="1" value="22">
+        </div>
+        <div class="field">
+          <label for="coldT" data-i18n="plan.coldT">Холодильник, °C</label>
+          <input id="coldT" type="number" inputmode="decimal" min="0" max="10" step="1" value="5">
+        </div>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="starterPct" data-i18n="plan.starterPct">Закваска, % от муки</label>
+          <input id="starterPct" type="number" inputmode="decimal" min="5" max="50" step="1" value="20">
+        </div>
+        <div class="field" id="coldHoursField">
+          <label for="coldHours" data-i18n="plan.coldHours">Холодная расстойка, ч</label>
+          <input id="coldHours" type="number" inputmode="decimal" min="4" max="24" step="1" value="14">
+        </div>
+      </div>
+      <button id="buildBtn" class="btn" type="button" data-i18n="plan.build">Составить план</button>
+    </div>
+
+    <div class="card">
+      <p id="planSummary" class="summary"></p>
+      <ol id="timeline" class="steps"></ol>
+      <p class="hint" data-i18n="plan.note">Время ориентировочное: смотрите на тесто, а не только на часы.</p>
+    </div>
+  </section>
+
+  <!-- РЕЦЕПТ -->
+  <section class="panel" id="panel-calc">
+    <div class="card">
+      <h2 data-i18n="calc.title">Рецепт по пекарским процентам</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="cLoaves" data-i18n="calc.loaves">Буханок</label>
+          <input id="cLoaves" type="number" inputmode="numeric" min="1" max="20" step="1" value="1">
+        </div>
+        <div class="field">
+          <label for="cFlour" data-i18n="calc.flourPerLoaf">Мука на буханку, г</label>
+          <input id="cFlour" type="number" inputmode="numeric" min="100" step="10" value="500">
+        </div>
+        <div class="field">
+          <label for="cHyd" data-i18n="calc.hyd">Гидратация, %</label>
+          <input id="cHyd" type="number" inputmode="decimal" min="50" max="110" step="1" value="75">
+        </div>
+        <div class="field">
+          <label for="cSalt" data-i18n="calc.salt">Соль, %</label>
+          <input id="cSalt" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="2">
+        </div>
+        <div class="field">
+          <label for="cStarter" data-i18n="calc.starter">Закваска, %</label>
+          <input id="cStarter" type="number" inputmode="decimal" min="1" max="50" step="1" value="20">
+        </div>
+        <div class="field">
+          <label for="cStarterHyd" data-i18n="calc.starterHyd">Гидратация закваски, %</label>
+          <input id="cStarterHyd" type="number" inputmode="numeric" min="50" max="125" step="5" value="100">
+        </div>
+      </div>
+      <div id="calcOut"></div>
+      <p class="hint" data-i18n="calc.notes">Проценты считаются от всей муки, включая муку в закваске.</p>
+      <button id="calcSave" class="btn secondary" type="button" data-i18n="calc.save">Сохранить в журнал</button>
+      <p class="msg" id="calcMsg"></p>
+    </div>
+  </section>
+
+  <!-- ЗАКВАСКА -->
+  <section class="panel" id="panel-starter">
+    <div class="card">
+      <h2 data-i18n="starter.title">Закваска</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="sRatio" data-i18n="starter.ratio">Пропорция</label>
+          <select id="sRatio">
+            <option value="1">1:1:1</option>
+            <option value="2">1:2:2</option>
+            <option value="3">1:3:3</option>
+            <option value="5" selected>1:5:5</option>
+            <option value="10">1:10:10</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sTemp" data-i18n="starter.temp">Температура, °C</label>
+          <input id="sTemp" type="number" inputmode="decimal" min="15" max="32" step="1" value="24">
+        </div>
+      </div>
+      <div id="starterStatus"></div>
+      <button id="fedBtn" class="btn" type="button" data-i18n="starter.fed">Покормил(а) сейчас</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="starter.calcTitle">Сколько закваски заложить</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="sNeed" data-i18n="starter.need">Нужно закваски, г</label>
+          <input id="sNeed" type="number" inputmode="numeric" min="20" step="10" value="200">
+        </div>
+        <div class="field">
+          <label for="sRatio2" data-i18n="starter.ratio">Пропорция</label>
+          <select id="sRatio2">
+            <option value="1">1:1:1</option>
+            <option value="2">1:2:2</option>
+            <option value="3">1:3:3</option>
+            <option value="5" selected>1:5:5</option>
+            <option value="10">1:10:10</option>
+          </select>
+        </div>
+      </div>
+      <div id="starterCalcOut"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="starter.history">История кормлений</h2>
+      <div id="feedHistory"></div>
+    </div>
+  </section>
+
+  <!-- ЖУРНАЛ -->
+  <section class="panel" id="panel-log">
+    <div class="card">
+      <h2 data-i18n="log.title">Журнал выпечек</h2>
+      <div class="field">
+        <label for="lName" data-i18n="log.name">Название</label>
+        <input id="lName" type="text" data-i18n-ph="log.namePh" placeholder="Например, пшеничный 75%">
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="lDate" data-i18n="log.date">Дата</label>
+          <input id="lDate" type="date">
+        </div>
+        <div class="field">
+          <label for="lHyd" data-i18n="log.hyd">Гидратация, %</label>
+          <input id="lHyd" type="number" inputmode="decimal" min="0" max="120" step="1" value="75">
+        </div>
+      </div>
+      <div class="field">
+        <label for="lRating" data-i18n="log.rating">Оценка</label>
+        <select id="lRating">
+          <option value="5">★★★★★</option>
+          <option value="4">★★★★☆</option>
+          <option value="3">★★★☆☆</option>
+          <option value="2">★★☆☆☆</option>
+          <option value="1">★☆☆☆☆</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lNotes" data-i18n="log.notes">Заметки</label>
+        <textarea id="lNotes" rows="3" data-i18n-ph="log.notesPh" placeholder="Что получилось, что изменить"></textarea>
+      </div>
+      <button id="logAdd" class="btn" type="button" data-i18n="log.save">Добавить</button>
+    </div>
+
+    <div class="card">
+      <div id="logList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button id="installBtn" class="btn secondary" type="button" hidden data-i18n="install">Установить приложение</button>
+  <p id="installHint" class="hint" hidden data-i18n="installIos">На iPhone: «Поделиться» → «На экран „Домой“».</p>
+  <p data-i18n="footer">Бесплатно, без рекламы и регистрации. Данные хранятся только на этом устройстве.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
