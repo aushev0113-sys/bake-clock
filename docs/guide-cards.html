@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bake Clock — карточки для продажи гайдов</title>
+<style>
+  :root{--bg:#f7efe0;--card:#fffdf7;--ink:#3a2a1c;--muted:#8a745f;--line:#e8d9bf;--accent:#b9691f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  header{max-width:720px;margin:0 auto;padding:24px 16px 8px}
+  main{max-width:720px;margin:0 auto;padding:0 16px 48px}
+  h1{font-size:20px;margin:0 0 6px}
+  header p{color:var(--muted);font-size:13.5px;margin:0 0 4px}
+  .post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0;box-shadow:0 1px 0 rgba(58,42,28,.04),0 6px 18px -10px rgba(58,42,28,.25)}
+  .post h2{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 8px}
+  canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+  .row{display:flex;gap:8px;margin-top:10px}
+  button{flex:1;font:inherit;font-weight:700;border-radius:12px;padding:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  textarea{width:100%;margin-top:10px;font:15px/1.4 inherit;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:96px;color:var(--ink);background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Карточки для продажи гайдов</h1>
+  <p>1080×1350. Цену меняйте в начале скрипта — поля <b>price</b> у каждой карточки (сейчас 349 ₽ / 349 ₽ / 549 ₽).</p>
+  <p>Как выложить: скачать PNG → пост или сторис → подпись скопировать кнопкой. Ссылка на оплату — в закреплённых сторис (в био остаётся приложение).</p>
+</header>
+<main id="list"></main>
+
+<script>
+// Цены меняются здесь:
+const CARDS = [
+  {
+    tag: 'PDF-ГАЙД · 8 СТРАНИЦ',
+    title: 'Хлеб на закваске: 5 рецептов с готовым таймингом',
+    bullets: ['Расписание по часам до минуты', 'Таблицы времени до пика и брожения', 'Проверки готовности на вид и запах'],
+    price: '349 ₽',
+    caption: 'Новый PDF-гайд: «Хлеб на закваске: 5 рецептов с готовым таймингом» — 8 страниц. Пять рецептов, где время расписано по часам: что делать в 08:40, 13:40 и 18:15, если хлеб нужен к 9:00. Плюс таблицы времени до пика закваски и брожения, шпаргалка проверок готовности. Печатается на A4 — можно повесить на кухню. Цена 349 ₽, ссылка на оплату — в закреплённых сторис.\n\n#закваска #хлебназакваске #домашнийхлеб #pdfгайд'
+  },
+  {
+    tag: 'PDF-ГАЙД · 9 СТРАНИЦ',
+    title: 'Хлеб и дефицит: порции, калории и 4 лёгких рецепта',
+    bullets: ['Норма калорий и дефицит без срывов', 'Сколько ккал в ломтике и намазке', 'День на 1500 ккал и дневник на неделю'],
+    price: '349 ₽',
+    caption: 'PDF-гайд «Хлеб и дефицит» — для тех, кто худеет и не готов отказываться от хлеба. Внутри: норма калорий по формуле, сколько ккал в одном ломтике и в намазке, 4 лёгких рецепта (200–225 ккал/100 г), пример дня на 1500 ккал и дневник на неделю. 9 страниц, печатается на A4. Цена 349 ₽, ссылка на оплату — в закреплённых сторис.\n\n#хлеб #дефициткалорий #рецепты #здоровоепитание'
+  },
+  {
+    tag: '2 PDF-ГАЙДА · 17 СТРАНИЦ',
+    title: 'Пять классических и четыре лёгких рецепта',
+    bullets: ['Тайминг, порции и калории разом', 'Печатается на A4 — на кухню', 'Выгоднее, чем по отдельности'],
+    price: '549 ₽',
+    caption: 'Бандл: два гайда — «Хлеб на закваске» (8 стр.) и «Хлеб и дефицит» (9 стр.), 17 страниц за 549 ₽ вместо 698 ₽. Всё про тайминг, порции и калории разом. Ссылка на оплату — в закреплённых сторис.\n\n#закваска #хлеб #рецепты #pdf'
+  }
+];
+
+const W = 1080, H = 1350, PAD = 92;
+const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrap(ctx, text, maxW) {
+  const words = String(text).split(' ');
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width <= maxW) line = test;
+    else { if (line) lines.push(line); line = w; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawLogo(ctx, x, y, s) {
+  const cx = x + s / 2, cy = y + s * 0.47;
+  ctx.save();
+  ctx.fillStyle = '#f6e7c8';
+  roundRect(ctx, x, y, s, s, s * 0.22);
+  ctx.fill();
+  ctx.strokeStyle = '#b9691f';
+  ctx.lineWidth = s * 0.045;
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.37, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = s * 0.03;
+  ctx.lineCap = 'round';
+  [[cx, cy - s * 0.44, cx, cy - s * 0.36],
+   [cx + s * 0.44, cy, cx + s * 0.36, cy],
+   [cx - s * 0.44, cy, cx - s * 0.36, cy]].forEach(function (p) {
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+  });
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#3a2a1c';
+  ctx.lineWidth = s * 0.045;
+  ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.02); ctx.lineTo(cx, cy - s * 0.29); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.02); ctx.lineTo(cx - s * 0.21, cy - s * 0.13); ctx.stroke();
+  ctx.fillStyle = '#3a2a1c';
+  ctx.beginPath(); ctx.arc(cx, cy + s * 0.02, s * 0.035, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b9691f';
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.35, y + s * 0.79);
+  ctx.bezierCurveTo(cx - s * 0.35, y + s * 0.6, cx - s * 0.18, y + s * 0.55, cx, y + s * 0.55);
+  ctx.bezierCurveTo(cx + s * 0.18, y + s * 0.55, cx + s * 0.35, y + s * 0.6, cx + s * 0.35, y + s * 0.79);
+  ctx.bezierCurveTo(cx + s * 0.35, y + s * 0.86, cx + s * 0.27, y + s * 0.88, cx + s * 0.19, y + s * 0.88);
+  ctx.lineTo(cx - s * 0.19, y + s * 0.88);
+  ctx.bezierCurveTo(cx - s * 0.27, y + s * 0.88, cx - s * 0.35, y + s * 0.86, cx - s * 0.35, y + s * 0.79);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#fffaf0';
+  ctx.lineWidth = s * 0.028;
+  [[cx - s * 0.16, y + s * 0.77, cx - s * 0.07, y + s * 0.7],
+   [cx - s * 0.04, y + s * 0.79, cx + s * 0.05, y + s * 0.72],
+   [cx + s * 0.08, y + s * 0.81, cx + s * 0.17, y + s * 0.74]].forEach(function (p) {
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function fitTitle(ctx, text, maxW) {
+  const sizes = [80, 74, 68, 62, 56];
+  for (let i = 0; i < sizes.length; i++) {
+    ctx.font = '800 ' + sizes[i] + 'px ' + FONT;
+    const lines = wrap(ctx, text, maxW);
+    if (lines.length <= 3 || i === sizes.length - 1) return { size: sizes[i], lines: lines };
+  }
+}
+
+function drawCard(canvas, c) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = W;
+  canvas.height = H;
+  const maxW = W - PAD * 2;
+
+  ctx.fillStyle = '#f7efe0';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(185,105,31,0.07)';
+  ctx.beginPath();
+  ctx.arc(W - 30, H - 260, 400, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawLogo(ctx, PAD, PAD, 108);
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#b9691f';
+  ctx.font = '700 30px ' + FONT;
+  ctx.fillText('BAKE CLOCK', PAD + 136, PAD + 52);
+  ctx.fillStyle = '#8a745f';
+  ctx.font = '400 26px ' + FONT;
+  ctx.fillText('планировщик выпечки хлеба', PAD + 136, PAD + 92);
+
+  // pill
+  ctx.font = '700 28px ' + FONT;
+  const tagW = ctx.measureText(c.tag).width + 52;
+  ctx.fillStyle = '#b9691f';
+  roundRect(ctx, PAD, 278, tagW, 56, 28);
+  ctx.fill();
+  ctx.fillStyle = '#fff8ec';
+  ctx.fillText(c.tag, PAD + 26, 316);
+
+  // title
+  const t = fitTitle(ctx, c.title, maxW);
+  ctx.font = '800 ' + t.size + 'px ' + FONT;
+  ctx.fillStyle = '#3a2a1c';
+  let y = 424;
+  const lh = t.size * 1.16;
+  t.lines.forEach(function (line) {
+    ctx.fillText(line, PAD, y);
+    y += lh;
+  });
+
+  // bullets
+  y += 34;
+  ctx.font = '400 40px ' + FONT;
+  c.bullets.forEach(function (b) {
+    ctx.fillStyle = '#b9691f';
+    ctx.beginPath();
+    ctx.arc(PAD + 13, y - 13, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3a2a1c';
+    const lines = wrap(ctx, b, maxW - 44);
+    lines.forEach(function (line) {
+      ctx.fillText(line, PAD + 44, y);
+      y += 52;
+    });
+    y += 24;
+  });
+
+  // price block
+  ctx.fillStyle = '#3a2a1c';
+  ctx.font = '800 104px ' + FONT;
+  ctx.fillText(c.price, PAD, 1130);
+
+  ctx.fillStyle = '#8a745f';
+  ctx.font = '400 32px ' + FONT;
+  ctx.fillText('оплата — по ссылке в закреплённых сторис', PAD, 1182);
+
+  ctx.strokeStyle = '#e8d9bf';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(PAD, 1222);
+  ctx.lineTo(W - PAD, 1222);
+  ctx.stroke();
+
+  ctx.fillStyle = '#b9691f';
+  ctx.font = '600 32px ' + FONT;
+  ctx.fillText('Instagram: @bakeclock.app', PAD, 1274);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#8a745f';
+  ctx.font = '400 28px ' + FONT;
+  ctx.fillText('PDF · A4', W - PAD, 1274);
+  ctx.textAlign = 'left';
+}
+
+function download(canvas, name) {
+  canvas.toBlob(function (blob) {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }, 'image/png');
+}
+
+const list = document.getElementById('list');
+const NAMES = ['guide-1', 'guide-2', 'bundle'];
+CARDS.forEach(function (c, i) {
+  const wrapEl = document.createElement('section');
+  wrapEl.className = 'post';
+
+  const h2 = document.createElement('h2');
+  h2.textContent = 'Карточка ' + (i + 1) + ' · ' + c.price + ' · ' + c.title;
+  wrapEl.appendChild(h2);
+
+  const canvas = document.createElement('canvas');
+  drawCard(canvas, c);
+  wrapEl.appendChild(canvas);
+
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  const dl = document.createElement('button');
+  dl.className = 'primary';
+  dl.type = 'button';
+  dl.textContent = 'Скачать PNG';
+  dl.addEventListener('click', function () {
+    download(canvas, 'bakeclock-' + NAMES[i] + '.png');
+  });
+  row.appendChild(dl);
+
+  const cp = document.createElement('button');
+  cp.type = 'button';
+  cp.textContent = 'Копировать подпись';
+  cp.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(c.caption).then(function () {
+        cp.textContent = 'Скопировано';
+        setTimeout(function () { cp.textContent = 'Копировать подпись'; }, 2000);
+      }).catch(function () {});
+    }
+  });
+  row.appendChild(cp);
+  wrapEl.appendChild(row);
+
+  const ta = document.createElement('textarea');
+  ta.value = c.caption;
+  wrapEl.appendChild(ta);
+
+  list.appendChild(wrapEl);
+});
+</script>
+</body>
+</html>
