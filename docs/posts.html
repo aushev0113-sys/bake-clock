@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bake Clock — карточки для Instagram</title>
+<style>
+  :root{--bg:#f7efe0;--card:#fffdf7;--ink:#3a2a1c;--muted:#8a745f;--line:#e8d9bf;--accent:#b9691f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:0 16px 48px}
+  header{max-width:720px;margin:0 auto;padding:24px 16px 8px}
+  h1{font-size:20px;margin:0 0 6px}
+  header p{color:var(--muted);font-size:13.5px;margin:0 0 4px}
+  .post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0;box-shadow:0 1px 0 rgba(58,42,28,.04),0 6px 18px -10px rgba(58,42,28,.25)}
+  .post h2{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 8px}
+  canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+  .row{display:flex;gap:8px;margin-top:10px}
+  button{flex:1;font:inherit;font-weight:700;border-radius:12px;padding:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  textarea{width:100%;margin-top:10px;font:15px/1.4 inherit;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:96px;color:var(--ink);background:#fff}
+  .note{font-size:13px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Карточки Bake Clock для Instagram</h1>
+  <p>1080×1350, готовы к публикации. «Скачать PNG» сохранит картинку в Файлы/Фото, «Копировать подпись» — текст к ней.</p>
+  <p>Порядок: скачать картинку → Instagram → «+» → выбрать фото → вставить подпись → опубликовать.</p>
+</header>
+<main id="list"></main>
+
+<script>
+const POSTS = [
+  {
+    title: 'Хлеб к 9 утра — без будильника в 5:00',
+    body: 'Ставите время готовности, и приложение строит расписание назад: закваска, замес, брожение, холодильник, духовка.',
+    caption: 'Сколько раз вы вставали в 5 утра, потому что «тесто надо было замесить за 5 часов до духовки»? Теперь это считает приложение: ставите время, когда хотите достать хлеб, — и получаете план назад, от кормления закваски до разогрева духовки. Бесплатно, без регистрации, работает офлайн. Ссылка в био.\n\n#закваска #хлебназакваске #домашнийхлеб #sourdough #homebaking'
+  },
+  {
+    title: '07:30 духовка. 09:00 хлеб',
+    body: 'Холодная расстойка на ночь: вечером формовка в корзину, утром остаётся только разогреть духовку.',
+    caption: 'Метод, который экономит утро: формовка вечером, всю ночь тесто в холодильнике, утром — духовка на 250 °C и 45 минут. В приложении план сам раскладывает это по часам. Ссылка в био.\n\n#холоднаярасстойка #закваска #хлеб'
+  },
+  {
+    title: '375 г воды или 275?',
+    body: 'Пекарские проценты считаются от всей муки, включая муку в закваске. Калькулятор не даёт ошибиться.',
+    caption: '500 г муки, 75% гидратации — сколько долить воды, если закваска уже 100%-ной гидратации? Не 375 г, а 275. В приложении калькулятор сразу считает муку, воду, соль, выход теста и вес буханки. Ссылка в био.\n\n#пекарскиепроценты #рецептхлеба #закваска'
+  },
+  {
+    title: 'Закваска на пике — это когда?',
+    body: '1:5:5 при 24 °C — примерно 8 часов. Отметили кормление, и таймер показывает, когда пора месить.',
+    caption: 'Закваска после кормления 1:5:5 при 24 °C выходит на пик примерно через 8 часов. Покормили — нажали кнопку, приложение показывает время до пика. Больше не надо гадать по часам. Ссылка в био.\n\n#закваска #sourdoughstarter #хлебназакваске'
+  },
+  {
+    title: '4 часа брожения — не всегда 4',
+    body: 'При 19 °C тесту нужно почти 6 часов. План учитывает температуру на вашей кухне.',
+    caption: 'Самая частая ошибка новичка: ждать «ровно 4 часа брожения», хотя на кухне 19 °C. При такой температуре нужно почти 6 часов. В плане Bake Clock температура входит в формулу — поменяйте её, и расписание сдвинется. Ссылка в био.\n\n#брожение #закваска #домашнийхлеб'
+  },
+  {
+    title: 'Тот самый мякиш',
+    body: 'Журнал выпечек: гидратация, оценка, заметки. Через месяц видны свои закономерности.',
+    caption: 'Через месяц выпечек вы не вспомните, при какой гидратации получился тот самый открытый мякиш. Журнал в приложении хранит название, дату, гидратацию, оценку и заметки — на телефоне, без облака. Ссылка в био.\n\n#мякиш #хлебназакваске #пекарнядома'
+  },
+  {
+    title: 'Один день или на ночь?',
+    body: 'В приложении два метода: тёплое брожение и холодная расстойка. План строится под каждый.',
+    caption: 'Печёте в один день или с холодной расстойкой на ночь? В приложении есть оба метода, и под каждый строится своё расписание. Напишите в комментариях, какой ваш и почему. Ссылка в био.\n\n#опрос #закваска #хлеб'
+  },
+  {
+    title: 'Код открыт',
+    body: 'Один HTML, один CSS, один JS. Без рекламы, без аналитики, без регистрации.',
+    caption: 'Приложение сделано одним человеком и открыто на GitHub: без рекламы, без аналитики, без аккаунтов. Если вы разработчик — код простой: один HTML, один CSS и один JS. Ссылка в био.\n\n#opensource #github #pwa #indiedev'
+  },
+  {
+    title: 'Спланируйте воскресный хлеб',
+    body: 'Откройте приложение, поставьте время завтрака и следуйте шагам.',
+    caption: 'Попробуйте спланировать одну выпечку на эти выходные: поставьте время воскресного завтрака и следуйте шагам. Напишите, что получилось, — лучшие фото опубликую в сторис. Ссылка в био.\n\n#воскресныйхлеб #закваска #домашнийхлеб'
+  }
+];
+
+const W = 1080, H = 1350, PAD = 92;
+const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrap(ctx, text, maxW) {
+  const words = String(text).split(' ');
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width <= maxW) line = test;
+    else { if (line) lines.push(line); line = w; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawLogo(ctx, x, y, s) {
+  const cx = x + s / 2, cy = y + s * 0.47;
+  ctx.save();
+  ctx.fillStyle = '#f6e7c8';
+  roundRect(ctx, x, y, s, s, s * 0.22);
+  ctx.fill();
+  ctx.strokeStyle = '#b9691f';
+  ctx.lineWidth = s * 0.045;
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.37, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = s * 0.03;
+  ctx.lineCap = 'round';
+  [[cx, cy - s * 0.44, cx, cy - s * 0.36],
+   [cx + s * 0.44, cy, cx + s * 0.36, cy],
+   [cx - s * 0.44, cy, cx - s * 0.36, cy]].forEach(function (p) {
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(p[2], p[3]);
+    ctx.stroke();
+  });
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#3a2a1c';
+  ctx.lineWidth = s * 0.045;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.02);
+  ctx.lineTo(cx, cy - s * 0.29);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.02);
+  ctx.lineTo(cx - s * 0.21, cy - s * 0.13);
+  ctx.stroke();
+  ctx.fillStyle = '#3a2a1c';
+  ctx.beginPath();
+  ctx.arc(cx, cy + s * 0.02, s * 0.035, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#b9691f';
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.35, y + s * 0.79);
+  ctx.bezierCurveTo(cx - s * 0.35, y + s * 0.6, cx - s * 0.18, y + s * 0.55, cx, y + s * 0.55);
+  ctx.bezierCurveTo(cx + s * 0.18, y + s * 0.55, cx + s * 0.35, y + s * 0.6, cx + s * 0.35, y + s * 0.79);
+  ctx.bezierCurveTo(cx + s * 0.35, y + s * 0.86, cx + s * 0.27, y + s * 0.88, cx + s * 0.19, y + s * 0.88);
+  ctx.lineTo(cx - s * 0.19, y + s * 0.88);
+  ctx.bezierCurveTo(cx - s * 0.27, y + s * 0.88, cx - s * 0.35, y + s * 0.86, cx - s * 0.35, y + s * 0.79);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#fffaf0';
+  ctx.lineWidth = s * 0.028;
+  [[cx - s * 0.16, y + s * 0.77, cx - s * 0.07, y + s * 0.7],
+   [cx - s * 0.04, y + s * 0.79, cx + s * 0.05, y + s * 0.72],
+   [cx + s * 0.08, y + s * 0.81, cx + s * 0.17, y + s * 0.74]].forEach(function (p) {
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(p[2], p[3]);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function fitHeadline(ctx, text, maxW) {
+  const sizes = [94, 86, 78, 70, 62];
+  for (let i = 0; i < sizes.length; i++) {
+    ctx.font = '700 ' + sizes[i] + 'px ' + FONT;
+    const lines = wrap(ctx, text, maxW);
+    if (lines.length <= 3 || i === sizes.length - 1) return { size: sizes[i], lines: lines };
+  }
+}
+
+function drawPost(canvas, post, index, total) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = W;
+  canvas.height = H;
+
+  ctx.fillStyle = '#f7efe0';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(185,105,31,0.07)';
+  ctx.beginPath();
+  ctx.arc(W - 40, H - 190, 420, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawLogo(ctx, PAD, PAD, 122);
+
+  ctx.fillStyle = '#b9691f';
+  ctx.font = '700 32px ' + FONT;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('BAKE CLOCK', PAD + 152, PAD + 54);
+
+  ctx.fillStyle = '#8a745f';
+  ctx.font = '400 28px ' + FONT;
+  ctx.fillText('планировщик выпечки хлеба', PAD + 152, PAD + 96);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#b39c80';
+  ctx.fillText(String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0'), W - PAD, PAD + 54);
+  ctx.textAlign = 'left';
+
+  const maxW = W - PAD * 2;
+  const head = fitHeadline(ctx, post.title, maxW);
+  ctx.font = '700 ' + head.size + 'px ' + FONT;
+  ctx.fillStyle = '#3a2a1c';
+  let y = 340;
+  head.lines.forEach(function (line) {
+    ctx.fillText(line, PAD, y);
+    y += head.size * 1.16;
+  });
+
+  y += 34;
+  let bodySize = 42;
+  ctx.font = '400 ' + bodySize + 'px ' + FONT;
+  let bodyLines = wrap(ctx, post.body, maxW);
+  if (bodyLines.length > 6) {
+    bodySize = 37;
+    ctx.font = '400 ' + bodySize + 'px ' + FONT;
+    bodyLines = wrap(ctx, post.body, maxW);
+  }
+  ctx.fillStyle = '#6b5641';
+  bodyLines.forEach(function (line) {
+    ctx.fillText(line, PAD, y);
+    y += bodySize * 1.42;
+  });
+
+  ctx.strokeStyle = '#e8d9bf';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(PAD, H - 150);
+  ctx.lineTo(W - PAD, H - 150);
+  ctx.stroke();
+
+  ctx.fillStyle = '#8a745f';
+  ctx.font = '400 30px ' + FONT;
+  ctx.fillText('aushev0113-sys.github.io/bake-clock', PAD, H - 92);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#b9691f';
+  ctx.font = '600 28px ' + FONT;
+  ctx.fillText('бесплатно · офлайн', W - PAD, H - 92);
+  ctx.textAlign = 'left';
+}
+
+function download(canvas, name) {
+  canvas.toBlob(function (blob) {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }, 'image/png');
+}
+
+const list = document.getElementById('list');
+POSTS.forEach(function (post, i) {
+  const wrapEl = document.createElement('section');
+  wrapEl.className = 'post';
+
+  const h2 = document.createElement('h2');
+  h2.textContent = 'Пост ' + (i + 1) + ' · ' + post.title;
+  wrapEl.appendChild(h2);
+
+  const canvas = document.createElement('canvas');
+  drawPost(canvas, post, i, POSTS.length);
+  wrapEl.appendChild(canvas);
+
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  const dl = document.createElement('button');
+  dl.className = 'primary';
+  dl.type = 'button';
+  dl.textContent = 'Скачать PNG';
+  dl.addEventListener('click', function () {
+    download(canvas, 'bakeclock-' + String(i + 1).padStart(2, '0') + '.png');
+  });
+  row.appendChild(dl);
+
+  const cp = document.createElement('button');
+  cp.type = 'button';
+  cp.textContent = 'Копировать подпись';
+  cp.addEventListener('click', function () {
+    const text = post.caption;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        cp.textContent = 'Скопировано';
+        setTimeout(function () { cp.textContent = 'Копировать подпись'; }, 2000);
+      }).catch(function () {});
+    }
+  });
+  row.appendChild(cp);
+
+  wrapEl.appendChild(row);
+
+  const ta = document.createElement('textarea');
+  ta.value = post.caption;
+  wrapEl.appendChild(ta);
+
+  list.appendChild(wrapEl);
+});
+</script>
+</body>
+</html>
